@@ -89,14 +89,14 @@ try:
 
     stats.api = fake_api
     assert stats.activity("tok") == [("2026-11-16", "PoyoPoak/CameraOdometer", 28)]
-    # Private repositories show as "private" with my commits on the Pacific day of my newest commit on any branch.
+    # Private repositories show as "[private]" with my commits on the Pacific day of my newest commit on any branch.
     pushed = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%dT%H:%M:%SZ")
     owned = [
         node("Ka-Technology", "hidden", isPrivate=True, pushedAt=pushed),
         node("PoyoPoak", "stale", isPrivate=True, pushedAt="2020-01-01T00:00:00Z"),  # outside the window, never queried
         node("PoyoPoak", "CameraOdometer", isPrivate=False, pushedAt=pushed),  # public: comes from contributions
     ]
-    assert stats.activity("tok", owned) == [("2026-11-20", "private", 4), ("2026-11-16", "PoyoPoak/CameraOdometer", 28)]
+    assert stats.activity("tok", owned) == [("2026-11-20", "[private]", 4), ("2026-11-16", "PoyoPoak/CameraOdometer", 28)]
 finally:
     stats.api = orig_api
 

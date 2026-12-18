@@ -160,11 +160,14 @@ def aggregate_languages(repos):
     return [(name, 100 * size / total, colors[name]) for name, size in top]
 
 
+PRIVATE_LABEL = "[private]"  # shown in place of a private repository's name
+
+
 def private_candidates(repos, since, token):
     """Private repositories from repos with my commits since `since`, as my_commits input for the day of my newest one.
 
     GitHub's contribution API hides private repositories even from their owner's token, so read branch history instead.
-    Each is labelled "private": private names are never published.
+    Each is labelled PRIVATE_LABEL: private names are never published.
     """
     repos = [r for r in repos if r.get("isPrivate") and r.get("pushedAt", "") >= since]
     if not repos:
@@ -187,13 +190,13 @@ def private_candidates(repos, since, token):
                 continue
             day = datetime.fromisoformat(max(dates)).astimezone(PACIFIC).replace(hour=0, minute=0, second=0, microsecond=0)
             utc = lambda moment: moment.astimezone(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
-            out.append({"owner": repo["owner"], "name": repo["name"], "nameWithOwner": "private",
+            out.append({"owner": repo["owner"], "name": repo["name"], "nameWithOwner": PRIVATE_LABEL,
                         "since": utc(day), "until": utc(day + timedelta(days=1))})
     return out
 
 
 def activity(token, repos=()):
-    """Recent commits: [(last day, "owner/repo" or "private", commits)], newest first.
+    """Recent commits: [(last day, "owner/repo" or PRIVATE_LABEL, commits)], newest first.
 
     Public repositories come from contributions; private ones in repos come from private_candidates.
     """
